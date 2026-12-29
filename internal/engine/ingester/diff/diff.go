@@ -393,6 +393,8 @@ func inventoryToEcosystem(inventory *extractor.Package) pbinternal.DepEcosystem 
 	// N.B. using an enum here abitrarily restricts our ability to add new
 	// ecosystems without a core minder change.  Switching to strings ala
 	// purl might be an improvement.
+	case purl.TypeCargo:
+		return pbinternal.DepEcosystem_DEP_ECOSYSTEM_CARGO
 	case purl.TypePyPi:
 		return pbinternal.DepEcosystem_DEP_ECOSYSTEM_PYPI
 	case purl.TypeNPM:

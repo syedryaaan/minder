@@ -35,6 +35,7 @@ const (
 	DepEcosystem_DEP_ECOSYSTEM_NPM         DepEcosystem = 1
 	DepEcosystem_DEP_ECOSYSTEM_GO          DepEcosystem = 2
 	DepEcosystem_DEP_ECOSYSTEM_PYPI        DepEcosystem = 3
+	DepEcosystem_DEP_ECOSYSTEM_CARGO       DepEcosystem = 4
 )
 
 // Enum value maps for DepEcosystem.
@@ -44,12 +45,14 @@ var (
 		1: "DEP_ECOSYSTEM_NPM",
 		2: "DEP_ECOSYSTEM_GO",
 		3: "DEP_ECOSYSTEM_PYPI",
+		4: "DEP_ECOSYSTEM_CARGO",
 	}
 	DepEcosystem_value = map[string]int32{
 		"DEP_ECOSYSTEM_UNSPECIFIED": 0,
 		"DEP_ECOSYSTEM_NPM":         1,
 		"DEP_ECOSYSTEM_GO":          2,
 		"DEP_ECOSYSTEM_PYPI":        3,
+		"DEP_ECOSYSTEM_CARGO":       4,
 	}
 )
 
@@ -1161,12 +1164,13 @@ const file_internal_proto_rawDesc = "" +
 	"\bartifact\x18\x05 \x01(\v2\x1a.internal.SelectorArtifactH\x00R\bartifact\x12B\n" +
 	"\fpull_request\x18\x06 \x01(\v2\x1d.internal.SelectorPullRequestH\x00R\vpullRequest\x125\n" +
 	"\ageneric\x18\a \x01(\v2\x19.internal.SelectorGenericH\x00R\agenericB\b\n" +
-	"\x06entity*r\n" +
+	"\x06entity*\x8b\x01\n" +
 	"\fDepEcosystem\x12\x1d\n" +
 	"\x19DEP_ECOSYSTEM_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11DEP_ECOSYSTEM_NPM\x10\x01\x12\x14\n" +
 	"\x10DEP_ECOSYSTEM_GO\x10\x02\x12\x16\n" +
-	"\x12DEP_ECOSYSTEM_PYPI\x10\x03B,Z*github.com/mindersec/minder/internal/protob\x06proto3"
+	"\x12DEP_ECOSYSTEM_PYPI\x10\x03\x12\x17\n" +
+	"\x13DEP_ECOSYSTEM_CARGO\x10\x04B,Z*github.com/mindersec/minder/internal/protob\x06proto3"
 
 var (
 	file_internal_proto_rawDescOnce sync.Once

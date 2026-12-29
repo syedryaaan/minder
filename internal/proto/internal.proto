@@ -16,6 +16,7 @@ enum DepEcosystem {
   DEP_ECOSYSTEM_NPM = 1;
   DEP_ECOSYSTEM_GO = 2;
   DEP_ECOSYSTEM_PYPI = 3;
+  DEP_ECOSYSTEM_CARGO = 4;
 }
 
 message Dependency {

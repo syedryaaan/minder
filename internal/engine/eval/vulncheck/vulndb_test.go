@@ -321,28 +321,35 @@ func TestOsvdb_NewQuery(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name                string
+		ecosystem           string
 		depName             string
 		depVersion          string
 		eco                 pbinternal.DepEcosystem
 		expectedPackageName string
 	}{
 		{
-			name:                "Go",
+			ecosystem:           "Go",
 			depName:             "golang.org/x/text",
 			depVersion:          "v1.13.1",
 			eco:                 pbinternal.DepEcosystem_DEP_ECOSYSTEM_GO,
 			expectedPackageName: "golang.org/x/text",
 		},
 		{
-			name:                "NPM",
+			ecosystem:           "npm",
 			depName:             "typescript",
 			depVersion:          "5.5.4",
 			eco:                 pbinternal.DepEcosystem_DEP_ECOSYSTEM_NPM,
 			expectedPackageName: "typescript",
 		},
 		{
-			name:                "PyPI",
+			ecosystem:           "crates.io",
+			depName:             "serde",
+			depVersion:          "1.0.200",
+			eco:                 pbinternal.DepEcosystem_DEP_ECOSYSTEM_CARGO,
+			expectedPackageName: "serde",
+		},
+		{
+			ecosystem:           "PyPI",
 			depName:             "Django",
 			depVersion:          "3.2.21",
 			eco:                 pbinternal.DepEcosystem_DEP_ECOSYSTEM_PYPI,
@@ -351,7 +358,7 @@ func TestOsvdb_NewQuery(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
+		t.Run(tt.ecosystem, func(t *testing.T) {
 			t.Parallel()
 
 			ctx := context.Background()
@@ -383,7 +390,7 @@ func TestOsvdb_NewQuery(t *testing.T) {
 			pkg, ok := reqBody["package"].(map[string]interface{})
 			require.True(t, ok)
 
-			// Verify that the package name is normalized to lowercase
+			require.Equal(t, tt.ecosystem, pkg["ecosystem"])
 			packageName, ok := pkg["name"].(string)
 			require.True(t, ok)
 			require.Equal(t, tt.expectedPackageName, packageName)

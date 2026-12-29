@@ -170,6 +170,25 @@ func Test_getScalibrTypeDiff(t *testing.T) {
 		},
 		expectedPackages: []*pbinternal.PrDependencies_ContextualDependency{},
 	}, {
+		name: "cargo diff",
+		updatedFiles: map[string]string{
+			"Cargo.lock": `version = 3
+
+[[package]]
+name = "serde"
+version = "1.0.200"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+`,
+		},
+		expectedPackages: []*pbinternal.PrDependencies_ContextualDependency{{
+			Dep: &pbinternal.Dependency{
+				Ecosystem: pbinternal.DepEcosystem_DEP_ECOSYSTEM_CARGO,
+				Name:      "serde",
+				Version:   "1.0.200",
+			},
+			File: &pbinternal.PrDependencies_ContextualDependency_FilePatch{Name: "Cargo.lock"},
+		}},
+	}, {
 		name: "python diff",
 		baseFiles: map[string]string{
 			"requirements.txt": "requests==2.25.1\npandas==1.2.3\n",
