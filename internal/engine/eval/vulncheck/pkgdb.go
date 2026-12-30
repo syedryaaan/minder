@@ -588,22 +588,21 @@ func parseGoSumReply(goPkg *goModPackage, reply io.Reader) error {
 	}
 
 	parts := strings.Split(lines[1], " ")
-	if len(parts) != 3 {
-		return fmt.Errorf("unexpected format for go.mod checksum line")
+	if len(parts) != 3 || parts[2] == "" {
+		return fmt.Errorf("unexpected format for module checksum line")
 	}
 	if parts[0] != goPkg.Name {
-		return fmt.Errorf("go.mod checksum line does not match dependency name (got %s, expected %s)", parts[0], goPkg.Name)
+		return fmt.Errorf("module checksum line does not match dependency name (got %s, expected %s)", parts[0], goPkg.Name)
 	}
 	if parts[1] != goPkg.Version {
-		return fmt.Errorf("go.mod checksum line does not match dependency version (got %s, expected %s)", parts[1], goPkg.Version)
+		return fmt.Errorf("module checksum line does not match dependency version (got %s, expected %s)", parts[1], goPkg.Version)
+	}
+	mod := strings.Split(lines[2], " ")
+	if len(mod) != 3 || mod[0] != goPkg.Name || mod[1] != goPkg.Version+"/go.mod" || mod[2] == "" {
+		return fmt.Errorf("expected go.mod checksum for %s %s", goPkg.Name, goPkg.Version)
 	}
 	goPkg.ModuleHash = parts[2]
-
-	parts = strings.Split(lines[2], " ")
-	if len(parts) != 3 {
-		return fmt.Errorf("unexpected format for go.mod checksum line")
-	}
-	goPkg.DependencyHash = parts[2]
+	goPkg.DependencyHash = mod[2]
 
 	return nil
 }

@@ -19,6 +19,21 @@ import (
 	"github.com/mindersec/minder/internal/util"
 )
 
+func TestGoSumRecordIdentity(t *testing.T) {
+	t.Parallel()
+	for _, line := range []string{
+		"example.org/other v1.2.3/go.mod h1:mod",
+		"example.org/lib v1.2.4/go.mod h1:mod",
+		"example.org/lib v1.2.3 h1:archive",
+	} {
+		pkg := &goModPackage{Name: "example.org/lib", Version: "v1.2.3"}
+		err := parseGoSumReply(pkg, strings.NewReader("123\nexample.org/lib v1.2.3 h1:archive\n"+line+"\n"))
+		require.Error(t, err, line)
+		require.Empty(t, pkg.ModuleHash)
+		require.Empty(t, pkg.DependencyHash)
+	}
+}
+
 func TestNpmPkgDb(t *testing.T) {
 	t.Parallel()
 
