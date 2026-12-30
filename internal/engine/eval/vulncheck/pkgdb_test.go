@@ -169,6 +169,20 @@ func TestPackageJsonLineHasDependency(t *testing.T) {
 		want        bool
 	}{
 		{
+			name: "shorter version does not match a longer patch version",
+			versionPack: `"node_modules/foo": {
+  "version": "1.0.10",
+1.0.1`,
+			pkgJson: &packageJson{Name: "foo"},
+		},
+		{
+			name: "a matching name field is not a version",
+			versionPack: `"node_modules/foo": {
+  "name": "1.0.1",
+1.0.1`,
+			pkgJson: &packageJson{Name: "foo"},
+		},
+		{
 			name:        "empty versionPack",
 			versionPack: "",
 			pkgJson:     &packageJson{Name: "@next/swc-linux-arm64-gnu"},

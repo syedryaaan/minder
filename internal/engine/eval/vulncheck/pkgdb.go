@@ -120,6 +120,8 @@ func (pj *packageJson) IndentedString(indent int, _ string, _ *pbinternal.Depend
 	return data
 }
 
+var npmVersionLine = regexp.MustCompile(`^\s*"version"\s*:\s*"([^"]+)"\s*,?\s*$`)
+
 func (pj *packageJson) LineHasDependency(versionPack string) bool {
 	// In npmVersionPack we are searching for the following:
 	// 0: the current file line (presumably the npm package name)
@@ -131,7 +133,11 @@ func (pj *packageJson) LineHasDependency(versionPack string) bool {
 	}
 
 	pkgLine := fmt.Sprintf(`/%s": {`, pj.Name)
-	return strings.Contains(npmVersionPack[0], pkgLine) && strings.Contains(npmVersionPack[1], npmVersionPack[2])
+	if !strings.Contains(npmVersionPack[0], pkgLine) {
+		return false
+	}
+	match := npmVersionLine.FindStringSubmatch(npmVersionPack[1])
+	return match != nil && match[1] == npmVersionPack[2]
 }
 
 func (pj *packageJson) HasPatchedVersion() bool {
