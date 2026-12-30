@@ -23,6 +23,14 @@ func TestGoParse(t *testing.T) {
 		expectedDependencies []*pbinternal.Dependency
 	}{
 		{
+			description:   "block directives take precedence over indentation",
+			content:       " require (\n+example.org/direct v1.0.0\n )\n exclude ( // obsolete\n+\texample.org/old v1.0.0\n )",
+			expectedCount: 1,
+			expectedDependencies: []*pbinternal.Dependency{
+				{Ecosystem: pbinternal.DepEcosystem_DEP_ECOSYSTEM_GO, Name: "example.org/direct", Version: "v1.0.0"},
+			},
+		},
+		{
 			description: "Single addition",
 			content: `
 	github.com/openfga/go-sdk v0.3.4

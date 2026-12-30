@@ -167,11 +167,12 @@ func goParse(patch string) ([]*pbinternal.Dependency, error) {
 		if strings.HasPrefix(line, "+") || strings.HasPrefix(line, " ") {
 			content = line[1:]
 		}
-		if b, ok := goModBlockStart(content); ok {
+		directiveLine, _, _ := strings.Cut(content, "//")
+		if b, ok := goModBlockStart(directiveLine); ok {
 			block = b
 			continue
 		}
-		if strings.TrimSpace(content) == ")" {
+		if strings.TrimSpace(directiveLine) == ")" {
 			block = ""
 			continue
 		}
@@ -230,15 +231,14 @@ func extractGoDepFromLine(line, block string) *pbinternal.Dependency {
 	}
 
 	directive, args := fields[0], fields[1:]
-	if strings.HasPrefix(line, " ") || strings.HasPrefix(line, "\t") {
-		// An indented line is inside a block. When the block header isn't in
-		// the patch, only a replacement has "=>" in it.
+	if block != "" {
+		// A visible block header determines the directive, regardless of indentation.
 		directive, args = block, fields
-		if directive == "" {
-			directive = "require"
-			if slices.Contains(fields, "=>") {
-				directive = "replace"
-			}
+	} else if strings.HasPrefix(line, " ") || strings.HasPrefix(line, "\t") {
+		// A hunk may start inside a block whose header is missing.
+		directive, args = "require", fields
+		if slices.Contains(fields, "=>") {
+			directive = "replace"
 		}
 	}
 
