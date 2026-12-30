@@ -616,6 +616,21 @@ func TestNpmParse(t *testing.T) {
 		expectedDependencies []*pbinternal.Dependency
 	}{
 		{
+			description: "a version without a visible parent cannot use the previous hunk",
+			content: `@@ -10,2 +10,3 @@
+     "node_modules/foo": {
++      "version": "1.0.0",
+       "resolved": "https://example.com/foo",
+@@ -60,2 +61,2 @@
+-      "version": "2.0.0",
++      "version": "2.0.1",
+       "resolved": "https://example.com/bar",`,
+			expectedCount: 1,
+			expectedDependencies: []*pbinternal.Dependency{
+				{Ecosystem: pbinternal.DepEcosystem_DEP_ECOSYSTEM_NPM, Name: "foo", Version: "1.0.0"},
+			},
+		},
+		{
 			description: "New dependency addition",
 			content: `
        "version": "1.0.0",
