@@ -36,7 +36,11 @@ func ParseGitURL(rawURL string) (repoURL string, subDir string, err error) {
 		return "", "", errors.New("git URL must include scheme and host")
 	}
 
-	subDir = u.RawQuery
+	// The selector is a single path, not a set of form values. Keep literal plus signs.
+	subDir, err = url.PathUnescape(u.RawQuery)
+	if err != nil {
+		return "", "", fmt.Errorf("invalid git subdirectory: %w", err)
+	}
 	subDir = strings.TrimPrefix(subDir, "/")
 	subDir = path.Clean(subDir)
 	if subDir == "." {

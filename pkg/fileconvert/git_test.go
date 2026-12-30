@@ -30,6 +30,17 @@ func TestParseGitURL(t *testing.T) {
 		expectErr   bool
 	}{
 		{
+			name:        "escaped selector with literal plus",
+			rawURL:      "https://example.com/org/repo.git?policy%20sets/C++%23",
+			expectedURL: "https://example.com/org/repo.git",
+			expectedDir: "policy sets/C++#",
+		},
+		{
+			name:      "invalid escape in selector",
+			rawURL:    "https://example.com/org/repo.git?policies%2",
+			expectErr: true,
+		},
+		{
 			name:        "valid url without subdir",
 			rawURL:      "https://github.com/mindersec/minder-rules-and-profiles",
 			expectedURL: "https://github.com/mindersec/minder-rules-and-profiles",
@@ -269,6 +280,11 @@ baz: qux
 			name:              "read git repo subdir",
 			url:               fileGitURL + "?rules",
 			expectedResources: []string{"test-profile", "test-ruletype"},
+		},
+		{
+			name:              "percent-encoded path to a single file",
+			url:               fileGitURL + "?rules%2Fprofile.yaml",
+			expectedResources: []string{"test-profile"},
 		},
 		{
 			name:              "git repo with a single file",
