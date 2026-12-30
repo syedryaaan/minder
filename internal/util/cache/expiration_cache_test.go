@@ -20,6 +20,31 @@ import (
 // expire the entry first. Only the eviction tests use a short eviction time.
 const neverExpires = time.Hour
 
+type refreshingEntry struct {
+	Expiring[int]
+	refresh func()
+}
+
+func (e refreshingEntry) Expiration() time.Time {
+	e.refresh()
+	return e.Expiring.Expiration()
+}
+
+func TestEvictionPreservesRefresh(t *testing.T) {
+	t.Parallel()
+	c := NewExpiringCache[int](t.Context(), &ExpiringCacheConfig{EvictionTime: neverExpires})
+	defer c.Close()
+	// Replace the entry after Range has copied it but before eviction deletes it.
+	c.cache.Store("key", refreshingEntry{
+		Expiring: NewExpiring(1, time.Now().Add(-time.Minute)),
+		refresh:  func() { c.Set("key", 2) },
+	})
+	c.evictExpiredEntries()
+	got, ok := c.Get("key")
+	require.True(t, ok)
+	require.Equal(t, 2, got)
+}
+
 func TestExpirationCacheCache_GetSet(t *testing.T) {
 	t.Parallel()
 

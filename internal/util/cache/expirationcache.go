@@ -134,7 +134,11 @@ func (ec *ExpiringCache[T]) evictExpiredEntries() {
 	now := time.Now()
 	ec.cache.Range(func(key string, entry Expiring[T]) bool {
 		if now.After(entry.Expiration()) {
-			ec.cache.Delete(key)
+			// Range visits a snapshot. A concurrent Set may have refreshed
+			// this key since then, so check again under the map's lock.
+			ec.cache.Compute(key, func(current Expiring[T], loaded bool) (Expiring[T], bool) {
+				return current, !loaded || now.After(current.Expiration())
+			})
 		}
 		return true
 	})
