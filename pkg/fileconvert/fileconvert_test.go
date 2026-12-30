@@ -27,6 +27,21 @@ import (
 	minderv1 "github.com/mindersec/minder/pkg/api/protobuf/go/minder/v1"
 )
 
+func TestRegoURLName(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ url, metadata, want string }{
+		{"https://example.com/rules/check.rego?ref=feature/subdir#v1", "", "check"},
+		{"https://example.com/rules/check.rego?ref=release.json", "# name: explicit\n", "explicit"},
+	} {
+		builder := decoderBuilder(tc.url)
+		require.NotNil(t, builder)
+		decoder := builder(strings.NewReader("# METADATA\n# title: Check\n" + tc.metadata + "package check\n"))
+		var rule map[string]any
+		require.NoError(t, decoder.Decode(&rule))
+		require.Equal(t, tc.want, rule["name"])
+	}
+}
+
 func TestReadResource(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
@@ -87,6 +88,14 @@ func decoderBuilder(filePath string) func(io.Reader) Decoder {
 	case ".yaml", ".yml":
 		return func(r io.Reader) Decoder { return yaml.NewDecoder(r) }
 	case ".rego":
+		// Derive an implicit rule name from the URL path, excluding query and fragment.
+		if util.IsHTTPURL(filePath) {
+			u, err := url.Parse(filePath)
+			if err != nil {
+				return nil
+			}
+			filePath = u.Path
+		}
 		return func(r io.Reader) Decoder { return &regoDecoder{filename: filePath, file: r} }
 	default:
 		return nil
