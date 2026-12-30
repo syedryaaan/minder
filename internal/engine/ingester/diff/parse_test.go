@@ -217,6 +217,14 @@ func TestPyPiParse(t *testing.T) {
 		expectedDependencies []*pbinternal.Dependency
 	}{
 		{
+			description:   "unversioned package with an environment marker",
+			content:       `+importlib-metadata ; python_version < "3.10"`,
+			expectedCount: 1,
+			expectedDependencies: []*pbinternal.Dependency{
+				{Ecosystem: pbinternal.DepEcosystem_DEP_ECOSYSTEM_PYPI, Name: "importlib-metadata"},
+			},
+		},
+		{
 			description: "Single addition, exact version",
 			content: `
  Flask

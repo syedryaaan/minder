@@ -91,8 +91,8 @@ func pyReqNormalizeLine(line string) string {
 	}
 	line = strings.TrimPrefix(line, "+")
 
-	// Remove inline comments
-	if idx := strings.Index(line, "#"); idx != -1 {
+	// Environment markers and comments are not part of the package name or version.
+	if idx := strings.IndexAny(line, ";#"); idx != -1 {
 		line = line[:idx]
 	}
 
