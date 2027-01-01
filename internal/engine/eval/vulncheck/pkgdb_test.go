@@ -21,14 +21,20 @@ import (
 
 func TestGoSumRecordIdentity(t *testing.T) {
 	t.Parallel()
-	for _, line := range []string{
-		"example.org/other v1.2.3/go.mod h1:mod",
-		"example.org/lib v1.2.4/go.mod h1:mod",
-		"example.org/lib v1.2.3 h1:archive",
+	const archive = "example.org/lib v1.2.3 h1:archive"
+	const mod = "example.org/lib v1.2.3/go.mod h1:mod"
+	for _, tc := range []struct{ first, second string }{
+		{"example.org/lib v1.2.3 ", mod},
+		{"example.org/other v1.2.3 h1:archive", mod},
+		{"example.org/lib v1.2.4 h1:archive", mod},
+		{archive, "example.org/other v1.2.3/go.mod h1:mod"},
+		{archive, "example.org/lib v1.2.4/go.mod h1:mod"},
+		{archive, archive},
+		{archive, "example.org/lib v1.2.3/go.mod "},
 	} {
 		pkg := &goModPackage{Name: "example.org/lib", Version: "v1.2.3"}
-		err := parseGoSumReply(pkg, strings.NewReader("123\nexample.org/lib v1.2.3 h1:archive\n"+line+"\n"))
-		require.Error(t, err, line)
+		err := parseGoSumReply(pkg, strings.NewReader("123\n"+tc.first+"\n"+tc.second+"\n"))
+		require.Error(t, err, "%+v", tc)
 		require.Empty(t, pkg.ModuleHash)
 		require.Empty(t, pkg.DependencyHash)
 	}
