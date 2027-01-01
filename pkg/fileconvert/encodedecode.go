@@ -89,11 +89,7 @@ func decoderBuilder(filePath string) func(io.Reader) Decoder {
 		return func(r io.Reader) Decoder { return yaml.NewDecoder(r) }
 	case ".rego":
 		// Derive an implicit rule name from the URL path, excluding query and fragment.
-		if util.IsHTTPURL(filePath) {
-			u, err := url.Parse(filePath)
-			if err != nil {
-				return nil
-			}
+		if u, err := url.Parse(filePath); err == nil && util.IsHTTPURL(filePath) {
 			filePath = u.Path
 		}
 		return func(r io.Reader) Decoder { return &regoDecoder{filename: filePath, file: r} }
