@@ -272,6 +272,16 @@ func TestUpdateProviderCommand(t *testing.T) {
 
 	tests := []cli.CmdTestCase{
 		{
+			Name: "reject update without attributes before contacting the provider",
+			Args: []string{"provider", "update", "-n", "github-app"},
+			MockSetup: func(t *testing.T, ctrl *gomock.Controller) context.Context {
+				t.Helper()
+				client := mockv1.NewMockProvidersServiceClient(ctrl)
+				return cli.WithRPCClient[minderv1.ProvidersServiceClient](context.Background(), client)
+			},
+			ExpectedError: "specify at least one --set-attribute or --unset-attribute",
+		},
+		{
 			Name:              "update provider successfully with set-attribute",
 			Args:              []string{"provider", "update", "-n", "github-app", "-s", "auto_registration.entities.repository.enabled=true"},
 			MockSetup:         setupSuccess,

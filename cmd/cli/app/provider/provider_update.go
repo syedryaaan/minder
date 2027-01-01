@@ -114,6 +114,12 @@ func updateProviderCommand(
 		)
 	}
 
+	setAttrs := viper.GetStringSlice("set-attribute")
+	unsetAttrs := viper.GetStringSlice("unset-attribute")
+	if len(setAttrs) == 0 && len(unsetAttrs) == 0 {
+		return errors.New("specify at least one --set-attribute or --unset-attribute")
+	}
+
 	cmd.SilenceUsage = true
 
 	client, cleanup, err := cli.GetCLIClient(cmd, minderv1.NewProvidersServiceClient)
@@ -126,9 +132,6 @@ func updateProviderCommand(
 	project := viper.GetString("project")
 
 	fields := make(map[string]any)
-
-	setAttrs := viper.GetStringSlice("set-attribute")
-	unsetAttrs := viper.GetStringSlice("unset-attribute")
 
 	serde, err := cli.GetProviderConfig(ctx, client, project, providerName)
 	if err != nil {
