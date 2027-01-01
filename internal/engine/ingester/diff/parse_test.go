@@ -23,6 +23,14 @@ func TestGoParse(t *testing.T) {
 		expectedDependencies []*pbinternal.Dependency
 	}{
 		{
+			description:   "replacement inside a hunk without a block header",
+			content:       "+\texample.org/old => example.org/new v1.2.3",
+			expectedCount: 1,
+			expectedDependencies: []*pbinternal.Dependency{
+				{Ecosystem: pbinternal.DepEcosystem_DEP_ECOSYSTEM_GO, Name: "example.org/new", Version: "v1.2.3"},
+			},
+		},
+		{
 			description:   "block directives take precedence over indentation",
 			content:       " require (\n+example.org/direct v1.0.0\n )\n exclude ( // obsolete\n+\texample.org/old v1.0.0\n )",
 			expectedCount: 1,
