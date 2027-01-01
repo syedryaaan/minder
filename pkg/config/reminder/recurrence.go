@@ -21,8 +21,7 @@ import (
 type RecurrenceConfig struct {
 	// Interval is the time between reminders
 	Interval time.Duration `mapstructure:"interval" default:"1h"`
-	// BatchSize is the number of reminders to process at once. Batch size cannot be less than
-	// MaxPerProject * MinProjectFetchLimit.
+	// BatchSize is the number of reminders to process at once. It must be positive.
 	BatchSize int `mapstructure:"batch_size" default:"100"`
 	// MinElapsed is the minimum time after last update before sending a reminder
 	MinElapsed time.Duration `mapstructure:"min_elapsed" default:"1h"`
@@ -105,6 +104,10 @@ func (r RecurrenceConfig) Validate() error {
 
 	if r.Interval < 0 {
 		return fmt.Errorf("interval %s cannot be negative", r.Interval)
+	}
+
+	if r.BatchSize <= 0 {
+		return fmt.Errorf("batch_size %d must be positive", r.BatchSize)
 	}
 
 	var errs []error

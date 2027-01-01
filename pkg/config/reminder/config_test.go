@@ -108,6 +108,18 @@ func TestValidateConfig(t *testing.T) {
 	}
 }
 
+func TestRecurrenceBatchSize(t *testing.T) {
+	t.Parallel()
+
+	cfg := reminder.RecurrenceConfig{Interval: time.Hour, BatchSize: 1}
+	require.NoError(t, cfg.Validate())
+
+	for _, size := range []int{0, -1} {
+		cfg.BatchSize = size
+		require.ErrorContains(t, cfg.Validate(), fmt.Sprintf("batch_size %d must be positive", size))
+	}
+}
+
 func TestReadConfig(t *testing.T) {
 	t.Parallel()
 
