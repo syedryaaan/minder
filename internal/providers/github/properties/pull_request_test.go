@@ -336,3 +336,27 @@ func TestPullRequestLookupRequireOpen(t *testing.T) {
 		})
 	}
 }
+
+func TestPullRequestLookupRejectsInvalidCoordinates(t *testing.T) {
+	t.Parallel()
+
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected GitHub lookup for %s", r.URL.Path)
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	t.Cleanup(api.Close)
+	client := github.NewClient(api.Client())
+	base, err := url.Parse(api.URL + "/")
+	require.NoError(t, err)
+	client.BaseURL = base
+
+	for _, input := range []map[string]any{
+		{properties.PropertyName: "/repo/42"},
+		{properties.PropertyName: "org//42"},
+		{properties.PropertyName: "org/repo/0"},
+		{PullPropertyRepoOwner: "org", PullPropertyRepoName: "repo", PullPropertyNumber: int64(-1)},
+	} {
+		_, err := getPrWrapper(t.Context(), client, true, properties.NewProperties(input))
+		require.ErrorContains(t, err, "invalid pull request")
+	}
+}

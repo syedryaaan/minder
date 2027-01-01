@@ -145,6 +145,12 @@ func getPrWrapper(
 		return nil, fmt.Errorf("error getting pr wrapper attributes: %w", err)
 	}
 
+	if strings.TrimSpace(owner) == "" || strings.TrimSpace(name) == "" {
+		return nil, fmt.Errorf("invalid pull request: repository owner and name are required")
+	}
+	if id64 <= 0 {
+		return nil, fmt.Errorf("invalid pull request: number must be positive")
+	}
 	if id64 > math.MaxInt {
 		return nil, fmt.Errorf("pr number is too large")
 	}
